@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PátioPro | Gestão de Estoque, Logística & Orçamentos Rápidos</title>
+    <meta name="description" content="Sistema operacional e comercial para depósitos de materiais de construção, distribuidoras e pátios logísticos. Controle de estoque, cubagem, peso de carga e orçamentos em segundos.">
+
+    <!-- Google Fonts: Plus Jakarta Sans (Títulos) & Inter (Leitura Operacional e Números) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Configuração Customizada Tailwind com a Paleta Oficial VerdeCel -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        floresta: '#0B3D2E',      /* Verde Floresta: header, blocos institucionais, painéis escuros, abas ativas, títulos principais */
+                        celulose: '#2E7D32',      /* Verde Celulose: botões CTA principais, ícones de destaque, badges, barras de progresso, bordas de foco */
+                        celuloseLight: '#3E9B43', /* Hover dos botões CTA e destaques vibrantes */
+                        kraft: '#D9C7A7',         /* Bege Kraft: bordas de cartões, detalhes secundários, badges sobre fundo escuro, contrastes suaves */
+                        kraftLight: '#F4EFE6',    /* Fundo papel kraft ultra suave para o fundo da página e inputs */
+                        industrial: '#4A4F4A',    /* Cinza Industrial: textos corridos e elementos técnicos */
+                        papel: '#FFFFFF'          /* Branco Papel: fundo dos cards, tabelas e tipografia em fundos escuros */
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif']
+                    },
+                    boxShadow: {
+                        'vibrant': '0 10px 30px -5px rgba(46, 125, 50, 0.25)',
+                        'forest': '0 20px 40px -15px rgba(11, 61, 46, 0.22)',
+                        'card': '0 4px 20px -2px rgba(11, 61, 46, 0.08)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F4EFE6;
+            background-image: radial-gradient(#D9C7A7 0.85px, transparent 0.85px);
+            background-size: 20px 20px;
+            color: #4A4F4A;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Tabular numbers para alinhamento perfeito em tabelas financeiras e pesos */
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Textura sutil de papel kraft / engenharia */
+        .bg-kraft-pattern {
+            background-color: #F4EFE6;
+            background-image: radial-gradient(#D9C7A7 0.85px, transparent 0.85px);
+            background-size: 20px 20px;
+        }
+
+        /* Gradiente Floresta Institucional VerdeCel */
+        .bg-forest-gradient {
+            background: linear-gradient(135deg, #0B3D2E 0%, #14543F 55%, #2E7D32 100%);
+        }
+
+        /* Animação do Toast */
+        @keyframes slideInRight {
+            from {
+                transform: translateX(110%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        .toast-enter {
+            animation: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Custom Scrollbar na paleta VerdeCel */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F4EFE6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2E7D32;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0B3D2E;
+        }
+
+        /* Estilos exclusivos de Impressão / Salvar PDF do Orçamento */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-quote-area, #printable-quote-area * {
+                visibility: visible;
+            }
+            #printable-quote-area {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: #FFFFFF !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 16px !important;
+                margin: 0 !important;
+                z-index: 9999;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-kraft-pattern antialiased selection:bg-celulose selection:text-papel">
+
+    <!-- =====================================================================
+         1. HEADER FIXO COM LOGOTIPO VETORIAL SVG (PALETA VERDECEL)
+    ====================================================================== -->
+    <header class="fixed top-0 left-0 right-0 z-40 bg-floresta/95 backdrop-blur-md border-b-2 border-celulose text-papel shadow-forest no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Logotipo Vetorial Original PátioPro Adaptado à Paleta VerdeCel -->
+                <div class="flex items-center gap-3.5">
+                    <svg class="w-12 h-12 flex-shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo PátioPro">
+                        <!-- Fundo Escudo Arredondado (Verde Floresta #0B3D2E com borda Bege Kraft #D9C7A7) -->
+                        <rect x="6" y="6" width="88" height="88" rx="22" fill="#0B3D2E" stroke="#D9C7A7" stroke-width="2.5"/>
+                        
+                        <!-- Base do Palete Industrial (Bege Kraft #D9C7A7) -->
+                        <rect x="20" y="72" width="60" height="6" rx="2" fill="#D9C7A7"/>
+                        <rect x="23" y="78" width="10" height="6" rx="1.5" fill="#D9C7A7" opacity="0.85"/>
+                        <rect x="45" y="78" width="10" height="6" rx="1.5" fill="#D9C7A7" opacity="0.85"/>
+                        <rect x="67" y="78" width="10" height="6" rx="1.5" fill="#D9C7A7" opacity="0.85"/>
+
+                        <!-- Cubo Isométrico / Carga Paletizada (Verde Celulose #2E7D32 & #3E9B43) -->
+                        <polygon points="50,22 76,36 50,50 24,36" fill="#3E9B43"/>
+                        <polygon points="24,36 50,50 50,69 24,55" fill="#2E7D32"/>
+                        <polygon points="76,36 50,50 50,69 76,55" fill="#1B5E20"/>
+                        
+                        <!-- Fita de Amarração / Nervura Técnica (Branco Papel #FFFFFF) -->
+                        <line x1="37" y1="29" x2="63" y2="43" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.95"/>
+                        
+                        <!-- Indicador de Status Ativo (Bege Kraft #D9C7A7) -->
+                        <circle cx="78" cy="22" r="7" fill="#D9C7A7" stroke="#0B3D2E" stroke-width="2.5"/>
+                    </svg>
+
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-display font-extrabold text-xl sm:text-2xl tracking-tight text-papel leading-none">
+                                Pátio<span class="text-kraft">Pro</span>
+                            </span>
+                            <span class="hidden sm:inline-block bg-celulose/35 text-kraft border border-kraft/50 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md">
+                                Operacional & Comercial
+                            </span>
+                        </div>
+                        <p class="text-xs text-kraft/85 mt-1">
+                            Estoque, Cubagem de Carga & Orçamentos Rápidos
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Ações Rápidas no Cabeçalho -->
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <button type="button" onclick="openNewProductModal()" class="inline-flex items-center gap-2 bg-papel/10 hover:bg-papel/20 text-papel border border-kraft/40 font-display font-semibold text-xs sm:text-sm px-3.5 sm:px-4 py-2.5 rounded-xl transition-all cursor-pointer">
+                        <i class="fa-solid fa-plus text-kraft"></i>
+                        <span class="hidden sm:inline">Novo Item</span>
+                        <span class="sm:hidden">Item</span>
+                    </button>
+
+                    <button type="button" onclick="switchTab('orcamento')" class="inline-flex items-center gap-2 bg-celulose hover:bg-celuloseLight text-papel font-display font-bold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl shadow-vibrant transition-all cursor-pointer">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                        <span>Novo Orçamento</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         2. PAINEL SUPERIOR DE KPIS EM TEMPO REAL (GRADIENTE FLORESTA)
+    ====================================================================== -->
+    <section class="pt-24 sm:pt-28 pb-7 bg-forest-gradient text-papel border-b-2 border-kraft no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Sub-barra informativa -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 mb-6 border-b border-papel/15">
+                <div class="flex items-center gap-2 text-xs sm:text-sm text-papel/90">
+                    <span class="w-2.5 h-2.5 rounded-full bg-kraft animate-pulse"></span>
+                    <span>Pátio Central • <strong class="text-kraft">Materiais de Construção & Agregados</strong></span>
+                </div>
+                <div class="text-xs text-kraft/85 flex items-center gap-2">
+                    <i class="fa-solid fa-database text-kraft"></i>
+                    <span>Sincronizado automaticamente no navegador</span>
+                </div>
+            </div>
+
+            <!-- Grid dos 4 KPIs Principais -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                
+                <!-- KPI 1: Valor Total em Pátio (R$) -->
+                <div class="bg-floresta/70 backdrop-blur-sm border border-kraft/35 rounded-2xl p-5 flex items-start justify-between">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-kraft/85 block">Valor Total em Pátio</span>
+                        <span id="kpi-total-value" class="font-display font-extrabold text-2xl sm:text-3xl text-papel mt-1.5 block tabular-nums">
+                            R$ 0,00
+                        </span>
+                        <span class="text-xs text-kraft font-medium mt-1.5 flex items-center gap-1">
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                            <span id="kpi-total-skus">0 itens cadastrados</span>
+                        </span>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-celulose text-papel border border-kraft/30 flex items-center justify-center text-lg flex-shrink-0">
+                        <i class="fa-solid fa-sack-dollar"></i>
+                    </div>
+                </div>
+
+                <!-- KPI 2: Itens em Alerta de Estoque Mínimo -->
+                <div id="kpi-alert-card" class="bg-floresta/70 backdrop-blur-sm border border-kraft/35 rounded-2xl p-5 flex items-start justify-between transition-colors">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-kraft/85 block">Alerta Estoque Mínimo</span>
+                        <span id="kpi-low-stock" class="font-display font-extrabold text-2xl sm:text-3xl text-papel mt-1.5 block tabular-nums">
+                            0
+                        </span>
+                        <button type="button" onclick="filterLowStockShortcut()" class="text-xs text-kraft hover:underline font-medium mt-1.5 flex items-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-filter"></i>
+                            <span>Ver itens críticos no pátio</span>
+                        </button>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-kraft text-floresta flex items-center justify-center text-lg flex-shrink-0">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                </div>
+
+                <!-- KPI 3: Peso Total em Estoque (toneladas) -->
+                <div class="bg-floresta/70 backdrop-blur-sm border border-kraft/35 rounded-2xl p-5 flex items-start justify-between">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-kraft/85 block">Peso Total em Pátio</span>
+                        <span id="kpi-total-weight" class="font-display font-extrabold text-2xl sm:text-3xl text-papel mt-1.5 block tabular-nums">
+                            0,00 t
+                        </span>
+                        <span id="kpi-total-volume" class="text-xs text-kraft font-medium mt-1.5 flex items-center gap-1 tabular-nums">
+                            <i class="fa-solid fa-cube"></i>
+                            <span>0,00 m³ cubados</span>
+                        </span>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-celulose text-papel border border-kraft/30 flex items-center justify-center text-lg flex-shrink-0">
+                        <i class="fa-solid fa-weight-hanging"></i>
+                    </div>
+                </div>
+
+                <!-- KPI 4: Orçamentos Gerados no Dia -->
+                <div class="bg-floresta/70 backdrop-blur-sm border border-kraft/35 rounded-2xl p-5 flex items-start justify-between">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-kraft/85 block">Orçamentos / Vendas Hoje</span>
+                        <span id="kpi-quotes-today" class="font-display font-extrabold text-2xl sm:text-3xl text-papel mt-1.5 block tabular-nums">
+                            0
+                        </span>
+                        <span id="kpi-closed-sales" class="text-xs text-papel/85 font-medium mt-1.5 flex items-center gap-1 tabular-nums">
+                            <i class="fa-solid fa-circle-check text-kraft"></i>
+                            <span>0 vendas baixadas</span>
+                        </span>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-papel/15 text-kraft border border-kraft/30 flex items-center justify-center text-lg flex-shrink-0">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         3. NAVEGAÇÃO POR ABAS OPERACIONAIS
+    ====================================================================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Barra de Abas -->
+        <div class="flex flex-col sm:flex-row gap-2.5 bg-papel p-2 rounded-2xl border-2 border-kraft shadow-card mb-8 no-print" role="tablist">
+            <button type="button" id="tab-btn-estoque" onclick="switchTab('estoque')" class="flex-1 flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl font-display font-bold text-sm transition-all bg-floresta text-papel shadow-md cursor-pointer">
+                <i class="fa-solid fa-warehouse text-kraft"></i>
+                <span>1. Estoque & Pátio</span>
+            </button>
+
+            <button type="button" id="tab-btn-orcamento" onclick="switchTab('orcamento')" class="flex-1 flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl font-display font-bold text-sm transition-all text-industrial hover:bg-kraftLight cursor-pointer">
+                <i class="fa-solid fa-truck-ramp-box text-celulose"></i>
+                <span>2. Orçamento Rápido & Carregamento</span>
+                <span id="badge-cart-count" class="bg-celulose text-papel text-xs font-extrabold px-2 py-0.5 rounded-full tabular-nums">0</span>
+            </button>
+
+            <button type="button" id="tab-btn-historico" onclick="switchTab('historico')" class="flex-1 flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl font-display font-bold text-sm transition-all text-industrial hover:bg-kraftLight cursor-pointer">
+                <i class="fa-solid fa-clock-rotate-left text-celulose"></i>
+                <span>3. Histórico Auditável</span>
+            </button>
+        </div>
+
+        <!-- =================================================================
+             ABA 1: ESTOQUE & PÁTIO
+        ================================================================== -->
+        <section id="panel-estoque" class="space-y-6">
+            
+            <!-- Barra de Busca, Filtros e Cadastro -->
+            <div class="bg-papel rounded-2xl border-2 border-kraft p-5 shadow-card">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    
+                    <!-- Campo de Busca -->
+                    <div class="md:col-span-5 relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-industrial/60"></i>
+                        <input type="text" id="search-input" oninput="renderInventoryTable()" placeholder="Buscar por código ou nome do material..." class="w-full pl-11 pr-4 py-3 rounded-xl bg-kraftLight border border-kraft focus:border-celulose focus:bg-papel focus:outline-none text-base sm:text-sm text-floresta transition-colors">
+                    </div>
+
+                    <!-- Filtro Categoria -->
+                    <div class="md:col-span-3">
+                        <select id="filter-category" onchange="renderInventoryTable()" class="w-full px-4 py-3 rounded-xl bg-kraftLight border border-kraft focus:border-celulose focus:bg-papel focus:outline-none text-base sm:text-sm text-floresta font-medium cursor-pointer">
+                            <option value="TODAS">Todas as Categorias</option>
+                            <option value="Básico/Estrutural">Básico / Estrutural</option>
+                            <option value="Agregados">Agregados (Areia/Brita)</option>
+                            <option value="Cobertura">Cobertura & Telhas</option>
+                            <option value="Acabamento">Acabamento & Argamassas</option>
+                        </select>
+                    </div>
+
+                    <!-- Filtro Status -->
+                    <div class="md:col-span-2">
+                        <select id="filter-status" onchange="renderInventoryTable()" class="w-full px-4 py-3 rounded-xl bg-kraftLight border border-kraft focus:border-celulose focus:bg-papel focus:outline-none text-base sm:text-sm text-floresta font-medium cursor-pointer">
+                            <option value="TODOS">Status: Todos</option>
+                            <option value="BAIXO">⚠️ Estoque Baixo</option>
+                            <option value="OK">✅ Estoque Normal</option>
+                        </select>
+                    </div>
+
+                    <!-- Botão Cadastrar Produto -->
+                    <div class="md:col-span-2">
+                        <button type="button" onclick="openNewProductModal()" class="w-full bg-celulose hover:bg-celuloseLight text-papel font-display font-bold text-sm py-3 px-4 rounded-xl shadow-vibrant transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Cadastrar Item</span>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Tabela Responsiva de Estoque -->
+            <div class="bg-papel rounded-2xl border-2 border-kraft shadow-card overflow-hidden">
+                <div class="px-6 py-4 border-b border-kraft flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-kraftLight/70">
+                    <div>
+                        <h2 class="font-display font-bold text-lg text-floresta">Posição Atual de Materiais no Pátio</h2>
+                        <p class="text-xs text-industrial">Use os botões rápidos de entrada (+) e saída (-) ou adicione direto ao orçamento.</p>
+                    </div>
+                    <span id="inventory-showing-count" class="text-xs font-semibold text-floresta bg-papel border border-kraft px-3 py-1.5 rounded-lg">
+                        Exibindo 0 itens
+                    </span>
+                </div>
+
+                <!-- Visualização em Cartões no Celular (< md) -->
+                <div id="inventory-mobile-cards" class="block md:hidden divide-y divide-kraft/50">
+                    <!-- Cartões inseridos via JS -->
+                </div>
+
+                <!-- Tabela no Tablet/Desktop (>= md) -->
+                <div class="hidden md:block overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-kraftLight border-b border-kraft text-[11px] font-bold uppercase tracking-wider text-floresta">
+                                <th class="py-3.5 px-4">Código / Material</th>
+                                <th class="py-3.5 px-4">Categoria</th>
+                                <th class="py-3.5 px-4 text-right">Preço Unit.</th>
+                                <th class="py-3.5 px-4 text-right">Peso / Cubagem</th>
+                                <th class="py-3.5 px-4 text-center">Saldo em Pátio</th>
+                                <th class="py-3.5 px-4 text-center">Movimentar Pátio</th>
+                                <th class="py-3.5 px-4 text-right">Orçamento</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-tbody" class="divide-y divide-kraft/40 text-sm">
+                            <!-- Linhas inseridas via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Resumo Rápido das Últimas Movimentações -->
+            <div class="bg-papel rounded-2xl border-2 border-kraft p-6 shadow-card">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-display font-bold text-base text-floresta flex items-center gap-2">
+                        <i class="fa-solid fa-dolly text-celulose"></i>
+                        <span>Últimas Movimentações de Pátio</span>
+                    </h3>
+                    <button type="button" onclick="switchTab('historico')" class="text-xs font-bold text-celulose hover:text-floresta hover:underline cursor-pointer">
+                        Ver histórico completo &rarr;
+                    </button>
+                </div>
+                <div id="recent-movements-list" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <!-- Últimas 3 movimentações -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- =================================================================
+             ABA 2: ORÇAMENTO RÁPIDO & CARREGAMENTO (LOGÍSTICA)
+        ================================================================== -->
+        <section id="panel-orcamento" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- COLUNA ESQUERDA (5 cols): Montagem do Pedido & Dados do Cliente -->
+                <div class="lg:col-span-5 space-y-6 no-print">
+                    
+                    <!-- Card 1: Adicionar Itens ao Orçamento -->
+                    <div class="bg-papel rounded-2xl border-2 border-kraft p-6 shadow-card">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="font-display font-bold text-lg text-floresta flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-lg bg-celulose/15 text-celulose flex items-center justify-center text-sm">
+                                    <i class="fa-solid fa-cart-plus"></i>
+                                </span>
+                                <span>1. Selecionar Materiais</span>
+                            </h2>
+                            <button type="button" onclick="clearQuoteItems()" class="text-xs font-semibold text-industrial/70 hover:text-red-600 transition-colors cursor-pointer">
+                                Limpar lista
+                            </button>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label for="quote-product-select" class="block text-xs font-bold uppercase tracking-wider text-floresta mb-1.5">Material do Estoque</label>
+                                <select id="quote-product-select" class="w-full px-3.5 py-3 rounded-xl bg-kraftLight border border-kraft focus:border-celulose focus:bg-papel focus:outline-none text-base sm:text-sm text-floresta font-medium">
+                                    <!-- Opções preenchidas via JS -->
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label for="quote-qty-input" class="block text-xs font-bold uppercase tracking-wider text-floresta mb-1.5">Quantidade</label>
+                                    <input type="number" id="quote-qty-input" min="0.5" step="0.5" value="10" class="w-full px-3.5 py-3 rounded-xl bg-kraftLight border border-kraft focus:border-celulose focus:bg-papel focus:outline-none text-base sm:text-sm text-floresta font-bold tabular-nums">
+                                </div>
+                                <div class="flex items-end">
+                                    <button type="button" onclick="addSelectedProductToQuote()" class="w-full bg-floresta hover:bg-celulose text-papel font-display font-bold text-sm py-3 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                                        <i class="fa-solid fa-plus"></i>
+                                        <span>Incluir Item</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Lista Compacta dos Itens no Carrinho de Orçamento -->
+                        <div class="mt-5 pt-4 border-t border-kraft/60">
+                            <span class="text-xs font-bold uppercase tracking-wider text-industrial block mb-2.5">Itens Incluídos no Pedido</span>
+                            <div id="quote-builder-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                                <!-- Itens adicionados -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Dados do Cliente, Entrega e Desconto -->
+                    <div class="bg-papel rounded-2xl border-2 border-kraft p-6 shadow-card">
+                        <h2 class="font-display font-bold text-lg text-floresta flex items-center gap-2 mb-4">
+                            <span class="w-8 h-8 rounded-lg bg-floresta text-kraft flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-address-card"></i>
+                            </span>
+                            <span>2. Cliente, Entrega & Condições</span>
+                        </h2>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label for="client-name" class="block text-xs font-bold uppercase tracking-wider text-floresta mb-1">Cliente / Construtora / Obra</label>
+                                <input type="text" id="client-name" oninput="renderQuotePreview()" placeholder="Ex: Construtora Horizonte - Obra Residencial" class="w-full px-3.5 py-2.5 rounded-xl bg-kraftLight border border-kraft focus:border-celulose focus:bg-papel focus:outline-none text-base sm:text-sm text-floresta">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="client-phone" class="block text-xs font-bold uppercase tracking-wider text-floresta mb-1">Telefone / WhatsApp</label>
+                                    <input type="text" id="client-phone" oninput="renderQuotePreview()" placeholder="(67) 99999-0000" class="w-full px-3.5 py-2.5 rounded-xl bg-kraftLight border border-kraft focus:border-celulose focus:bg-papel focus:outline-none text-base sm:text-sm text-floresta">
+                                </div>
+                                <div>
+                                    <label for="quote-discount" class="block text-xs font-bold uppercase tracking-wider text-floresta mb-1">Desconto Comercial (%)</label>
+                                    <input type="number" id="quote-discount" min="0" max="50" step="0.5" value="0" oninput="renderQuotePreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-kraftLight border border-kraft focus:border-celulose focus:bg-papel focus:outline-none text-base sm:text-sm text-floresta font-bold tabular-nums">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-floresta mb-1.5">Modalidade Logística</label>
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="delivery-mode" value="Entrega no Local" checked onchange="toggleDeliveryAddress()" class="peer sr-only">
+                                        <div class="p-3 rounded-xl border-2 border-kraft peer-checked:border-celulose peer-checked:bg-kraftLight text-center transition-all">
+                                            <i class="fa-solid fa-truck text-celulose block mb-1"></i>
+                                            <span class="text-xs font-bold text-floresta">Entrega (Frota)</span>
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="delivery-mode" value="Retira no Pátio" onchange="toggleDeliveryAddress()" class="peer sr-only">
+                                        <div class="p-3 rounded-xl border-2 border-kraft peer-checked:border-floresta peer-checked:bg-kraftLight text-center transition-all">
+                                            <i class="fa-solid fa-warehouse text-floresta block mb-1"></i>
+                                            <span class="text-xs font-bold text-floresta">Retira no Pátio</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div id="delivery-address-wrapper">
+                                <label for="client-address" class="block text-xs font-bold uppercase tracking-wider text-floresta mb-1">Endereço / Bairro de Descarga</label>
+                                <input type="text" id="client-address" oninput="renderQuotePreview()" placeholder="Ex: Av. Filinto Müller, 1450 - Centro" class="w-full px-3.5 py-2.5 rounded-xl bg-kraftLight border border-kraft focus:border-celulose focus:bg-papel focus:outline-none text-base sm:text-sm text-floresta">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- COLUNA DIREITA (7 cols): Painel Duplo (Calculadora de Carga + Orçamento Comercial) -->
+                <div class="lg:col-span-7 space-y-6">
+                    
+                    <!-- PAINEL A: CALCULADORA DE CARGA, CUBAGEM & VEÍCULO IDEAL (GRADIENTE FLORESTA) -->
+                    <div class="bg-forest-gradient text-papel rounded-2xl p-6 shadow-forest border-2 border-kraft no-print">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-papel/15">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-kraft text-floresta flex items-center justify-center text-lg">
+                                    <i class="fa-solid fa-truck-fast"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-lg text-papel">Calculadora de Carga, Cubagem & Frota</h3>
+                                    <p class="text-xs text-kraft/85">Dimensionamento automático de peso, volume m³, paletes e veículo ideal</p>
+                                </div>
+                            </div>
+                            <span id="logistics-badge-status" class="inline-flex items-center gap-1.5 bg-papel/15 text-kraft border border-kraft/40 text-xs font-bold px-3 py-1.5 rounded-full self-start sm:self-auto">
+                                <i class="fa-solid fa-circle-check"></i> Carga Dimensionada
+                            </span>
+                        </div>
+
+                        <!-- 4 Métricas Físicas da Carga -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+                            <div class="bg-floresta/70 rounded-xl p-3.5 border border-kraft/30">
+                                <span class="text-[11px] font-semibold uppercase text-kraft/80 block">Peso Total (kg)</span>
+                                <span id="load-weight-kg" class="font-display font-extrabold text-lg sm:text-xl text-papel mt-0.5 block tabular-nums">0 kg</span>
+                            </div>
+                            <div class="bg-floresta/70 rounded-xl p-3.5 border border-kraft/30">
+                                <span class="text-[11px] font-semibold uppercase text-kraft/80 block">Tonelagem</span>
+                                <span id="load-weight-ton" class="font-display font-extrabold text-lg sm:text-xl text-kraft mt-0.5 block tabular-nums">0,00 t</span>
+                            </div>
+                            <div class="bg-floresta/70 rounded-xl p-3.5 border border-kraft/30">
+                                <span class="text-[11px] font-semibold uppercase text-kraft/80 block">Cubagem Total</span>
+                                <span id="load-volume-m3" class="font-display font-extrabold text-lg sm:text-xl text-papel mt-0.5 block tabular-nums">0,00 m³</span>
+                            </div>
+                            <div class="bg-floresta/70 rounded-xl p-3.5 border border-kraft/30">
+                                <span class="text-[11px] font-semibold uppercase text-kraft/80 block">Paletes / Viagens</span>
+                                <span id="load-pallets-trips" class="font-display font-extrabold text-lg sm:text-xl text-kraft mt-0.5 block tabular-nums">0 plt / 0 vg</span>
+                            </div>
+                        </div>
+
+                        <!-- Recomendação de Veículo e Empilhadeira + Barras de Ocupação -->
+                        <div class="bg-floresta/80 rounded-2xl p-4 sm:p-5 border border-kraft/35 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-kraft block">Equipamento & Veículo Recomendado</span>
+                                    <h4 id="recommended-vehicle-name" class="font-display font-extrabold text-base sm:text-lg text-papel mt-0.5">
+                                        Aguardando itens no pedido...
+                                    </h4>
+                                    <p id="recommended-forklift-note" class="text-xs text-papel/85 mt-1">
+                                        <i class="fa-solid fa-dolly text-kraft mr-1"></i> Movimentação interna: Empilhadeira Diesel 2,5t
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Barras de Ocupação (Peso e Volume) -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-papel/15">
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold mb-1.5">
+                                        <span class="text-papel/90">Ocupação de Peso (Capacidade)</span>
+                                        <span id="weight-pct-label" class="text-kraft tabular-nums">0%</span>
+                                    </div>
+                                    <div class="w-full h-2.5 bg-floresta rounded-full overflow-hidden border border-kraft/30">
+                                        <div id="weight-bar" class="h-full bg-celuloseLight transition-all duration-300 rounded-full" style="width: 0%"></div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold mb-1.5">
+                                        <span class="text-papel/90">Ocupação de Cubagem (m³)</span>
+                                        <span id="volume-pct-label" class="text-kraft tabular-nums">0%</span>
+                                    </div>
+                                    <div class="w-full h-2.5 bg-floresta rounded-full overflow-hidden border border-kraft/30">
+                                        <div id="volume-bar" class="h-full bg-kraft transition-all duration-300 rounded-full" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Alerta de Capacidade / Fracionamento -->
+                            <div id="capacity-alert-box" class="hidden p-3 rounded-xl bg-kraft/20 border border-kraft text-kraft text-xs flex items-start gap-2.5">
+                                <i class="fa-solid fa-triangle-exclamation text-kraft mt-0.5 text-sm"></i>
+                                <span id="capacity-alert-text"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PAINEL B: PRÉ-VISUALIZAÇÃO DO ORÇAMENTO COMERCIAL (IMPRIMÍVEL) -->
+                    <div id="printable-quote-area" class="bg-papel rounded-2xl border-2 border-kraft p-6 sm:p-8 shadow-card">
+                        
+                        <!-- Cabeçalho do Documento Comercial -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b-2 border-kraft/60">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-floresta text-kraft flex items-center justify-center font-display font-extrabold text-lg">
+                                    PP
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-extrabold text-lg text-floresta">ORÇAMENTO COMERCIAL</h3>
+                                    <p class="text-xs text-industrial">PátioPro • Materiais de Construção & Logística</p>
+                                </div>
+                            </div>
+                            <div class="sm:text-right">
+                                <span id="quote-protocol-display" class="inline-block bg-kraftLight text-floresta border border-kraft font-mono font-bold text-xs px-3 py-1 rounded-lg">
+                                    ORC-2026-001
+                                </span>
+                                <p id="quote-date-display" class="text-xs text-industrial mt-1"></p>
+                            </div>
+                        </div>
+
+                        <!-- Bloco Dados do Cliente no Documento -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-5 p-4 rounded-xl bg-kraftLight border border-kraft text-xs">
+                            <div>
+                                <span class="text-industrial font-semibold uppercase block">Cliente / Obra</span>
+                                <strong id="doc-client-name" class="text-floresta text-sm block mt-0.5">Cliente Balcão / Obra</strong>
+                                <span id="doc-client-phone" class="text-industrial block mt-0.5">Telefone não informado</span>
+                            </div>
+                            <div>
+                                <span class="text-industrial font-semibold uppercase block">Logística & Entrega</span>
+                                <strong id="doc-delivery-mode" class="text-celulose text-sm block mt-0.5">Entrega (Frota)</strong>
+                                <span id="doc-client-address" class="text-industrial block mt-0.5">Endereço a definir</span>
+                            </div>
+                        </div>
+
+                        <!-- Tabela de Itens do Orçamento -->
+                        <div class="overflow-x-auto my-5">
+                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="border-b-2 border-kraft text-[11px] font-bold uppercase text-floresta">
+                                        <th class="py-2.5 pr-2">Material</th>
+                                        <th class="py-2.5 px-2 text-center">Qtd</th>
+                                        <th class="py-2.5 px-2 text-right">Unitário</th>
+                                        <th class="py-2.5 pl-2 text-right">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="doc-items-tbody" class="divide-y divide-kraft/40">
+                                    <!-- Itens renderizados via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Resumo Financeiro e Técnico do Orçamento -->
+                        <div class="pt-4 border-t-2 border-kraft/70 flex flex-col sm:flex-row justify-between gap-4">
+                            <div class="text-xs text-industrial space-y-1">
+                                <p><strong class="text-floresta">Peso Estimado da Carga:</strong> <span id="doc-total-weight" class="tabular-nums">0,00 t</span></p>
+                                <p><strong class="text-floresta">Cubagem Estimada:</strong> <span id="doc-total-volume" class="tabular-nums">0,00 m³</span></p>
+                                <p><strong class="text-floresta">Veículo Indicado:</strong> <span id="doc-vehicle-label">-</span></p>
+                                <p class="text-[11px] text-industrial/80 pt-1">Validade da proposta: 3 dias úteis sujeito à disponibilidade de pátio.</p>
+                            </div>
+
+                            <div class="sm:w-64 space-y-1.5 text-sm">
+                                <div class="flex justify-between text-industrial">
+                                    <span>Subtotal:</span>
+                                    <span id="doc-subtotal" class="font-semibold tabular-nums">R$ 0,00</span>
+                                </div>
+                                <div class="flex justify-between text-celulose">
+                                    <span>Desconto (<span id="doc-discount-pct">0</span>%):</span>
+                                    <span id="doc-discount-val" class="font-semibold tabular-nums">- R$ 0,00</span>
+                                </div>
+                                <div class="flex justify-between text-lg font-display font-extrabold text-floresta pt-2 border-t border-kraft">
+                                    <span>Total Geral:</span>
+                                    <span id="doc-grand-total" class="text-celulose tabular-nums">R$ 0,00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Botões de Ação Comercial & Baixa de Estoque -->
+                        <div class="mt-7 pt-5 border-t border-kraft/60 grid grid-cols-1 sm:grid-cols-3 gap-3 no-print">
+                            <button type="button" onclick="copyQuoteToWhatsApp()" class="inline-flex items-center justify-center gap-2 bg-celulose hover:bg-celuloseLight text-papel font-display font-bold text-xs sm:text-sm py-3.5 px-4 rounded-xl transition-all cursor-pointer">
+                                <i class="fa-brands fa-whatsapp text-base"></i>
+                                <span>Copiar p/ WhatsApp</span>
+                            </button>
+
+                            <button type="button" onclick="printQuotePDF()" class="inline-flex items-center justify-center gap-2 bg-floresta hover:bg-celulose text-papel font-display font-bold text-xs sm:text-sm py-3.5 px-4 rounded-xl transition-all cursor-pointer">
+                                <i class="fa-solid fa-print"></i>
+                                <span>Imprimir / PDF</span>
+                            </button>
+
+                            <button type="button" onclick="closeSaleAndDeductStock()" class="inline-flex items-center justify-center gap-2 bg-kraft hover:bg-floresta text-floresta hover:text-papel border border-floresta/20 font-display font-bold text-xs sm:text-sm py-3.5 px-4 rounded-xl shadow-sm transition-all cursor-pointer">
+                                <i class="fa-solid fa-check-double"></i>
+                                <span>Baixar Estoque (Venda)</span>
+                            </button>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =================================================================
+             ABA 3: HISTÓRICO AUDITÁVEL DE MOVIMENTAÇÕES & ORÇAMENTOS
+        ================================================================== -->
+        <section id="panel-historico" class="hidden space-y-6">
+            <div class="bg-papel rounded-2xl border-2 border-kraft shadow-card overflow-hidden">
+                <div class="p-6 border-b border-kraft flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-kraftLight/70">
+                    <div>
+                        <h2 class="font-display font-bold text-lg text-floresta">Log Auditável de Operações de Pátio e Vendas</h2>
+                        <p class="text-xs text-industrial mt-0.5">Registro cronológico de entradas, saídas manuais, cadastros e vendas fechadas.</p>
+                    </div>
+                    <button type="button" onclick="openResetConfirmModal()" class="inline-flex items-center gap-2 bg-papel hover:bg-red-50 text-red-700 border border-red-300 font-display font-bold text-xs px-4 py-2.5 rounded-xl transition-colors cursor-pointer self-start sm:self-auto">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Resetar Dados de Demonstração</span>
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-kraftLight border-b border-kraft text-[11px] font-bold uppercase tracking-wider text-floresta">
+                                <th class="py-3.5 px-5">Data / Hora</th>
+                                <th class="py-3.5 px-4">Tipo de Operação</th>
+                                <th class="py-3.5 px-4">Item / Referência</th>
+                                <th class="py-3.5 px-4 text-right">Quantidade / Valor</th>
+                                <th class="py-3.5 px-5 text-right">Saldo Resultante</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-tbody" class="divide-y divide-kraft/40 text-sm">
+                            <!-- Histórico renderizado via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =====================================================================
+         MODAL: CADASTRAR NOVO PRODUTO NO ESTOQUE
+    ====================================================================== -->
+    <div id="new-product-modal" class="hidden fixed inset-0 z-50 bg-floresta/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-papel rounded-3xl max-w-2xl w-full border-2 border-kraft shadow-2xl overflow-hidden">
+            <div class="bg-floresta text-papel px-6 py-4 flex items-center justify-between border-b border-kraft/30">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-celulose text-papel flex items-center justify-center">
+                        <i class="fa-solid fa-box-open"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-display font-bold text-lg">Cadastrar Novo Material no Pátio</h3>
+                        <p class="text-xs text-kraft/85">Preencha os dados fiscais, peso e cubagem para logística</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeNewProductModal()" class="text-kraft hover:text-papel p-2 rounded-lg cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="new-product-form" class="p-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-floresta mb-1">Código SKU *</label>
+                        <input type="text" id="prod-code" required placeholder="Ex: MAT-009" class="w-full px-3.5 py-2.5 rounded-xl bg-kraftLight border border-kraft focus:border-celulose focus:bg-papel focus:outline-none text-base sm:text-sm text-floresta font-mono uppercase">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold uppercase text-floresta mb-1">Nome do Material *</label>
+                        <input type="text" id="prod-name" required placeholder="Ex: Cal Hidratada CH-III 20kg" class="w-full px-3.5 py-2.5 rounded-xl bg-kraftLight border border-kraft focus:border-celulose focus:bg-papel focus:outline-none text-base sm:text-sm text-floresta">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-floresta mb-1">Categoria *</label>
+                        <select id="prod-category" required class="w-full px-3.5 py-2.5 rounded-xl bg-kraftLight border border-kraft focus:border-celulose focus:bg-papel focus:outline-none text-base sm:text-sm text-floresta">
+                            <option value="Básico/Estrutural">Básico/Estrutural</option>
+                            <option value="Agregados">Agregados</option>
+                            <option value="Cobertura">Cobertura</option>
+                            <option value="Acabamento">Acabamento</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-floresta mb-1">Unidade *</label>
+                        <select id="prod-unit" required class="w-full px-3.5 py-2.5 rounded-xl bg-kraftLight border border-kraft focus:border-celulose focus:bg-papel focus:outline-none text-base sm:text-sm text-floresta">
+                            <option value="sc">Saco (sc)</option>
+                            <option value="un">Unidade (un)</option>
+                            <option value="m³">Metro Cúbico (m³)</option>
+                            <option value="mil">Milheiro (mil)</option>
+                            <option value="br">Barra (br)</option>
+                            <option value="cx">Caixa (cx)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-floresta mb-1">Preço Unitário (R$) *</label>
+                        <input type="number" id="prod-price" required min="0.01" step="0.01" placeholder="24.90" class="w-full px-3.5 py-2.5 rounded-xl bg-kraftLight border border-kraft focus:border-celulose focus:bg-papel focus:outline-none text-base sm:text-sm text-floresta tabular-nums">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-floresta mb-1">Peso Unit. (kg) *</label>
+                        <input type="number" id="prod-weight" required min="0.1" step="0.1" placeholder="20" class="w-full px-3.5 py-2.5 rounded-xl bg-kraftLight border border-kraft focus:border-celulose focus:bg-papel focus:outline-none text-base sm:text-sm text-floresta tabular-nums">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-floresta mb-1">Cubagem (m³) *</label>
+                        <input type="number" id="prod-volume" required min="0.001" step="0.001" placeholder="0.025" class="w-full px-3.5 py-2.5 rounded-xl bg-kraftLight border border-kraft focus:border-celulose focus:bg-papel focus:outline-none text-base sm:text-sm text-floresta tabular-nums">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-floresta mb-1">Estoque Atual *</label>
+                        <input type="number" id="prod-stock" required min="0" step="0.5" placeholder="120" class="w-full px-3.5 py-2.5 rounded-xl bg-kraftLight border border-kraft focus:border-celulose focus:bg-papel focus:outline-none text-base sm:text-sm text-floresta tabular-nums">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-floresta mb-1">Estoque Mínimo *</label>
+                        <input type="number" id="prod-min-stock" required min="1" step="0.5" placeholder="30" class="w-full px-3.5 py-2.5 rounded-xl bg-kraftLight border border-kraft focus:border-celulose focus:bg-papel focus:outline-none text-base sm:text-sm text-floresta tabular-nums">
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-kraft/60 flex justify-end gap-3">
+                    <button type="button" onclick="closeNewProductModal()" class="px-5 py-2.5 rounded-xl border border-kraft text-industrial font-semibold text-sm hover:bg-kraftLight cursor-pointer">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-celulose hover:bg-celuloseLight text-papel font-display font-bold text-sm shadow-vibrant cursor-pointer">
+                        Salvar Material no Pátio
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL DE CONFIRMAÇÃO DE RESET (SEM USAR window.confirm)
+    ====================================================================== -->
+    <div id="reset-confirm-modal" class="hidden fixed inset-0 z-50 bg-floresta/75 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-papel rounded-3xl max-w-md w-full border-2 border-kraft p-6 shadow-2xl">
+            <div class="w-12 h-12 rounded-2xl bg-kraftLight text-floresta border border-kraft flex items-center justify-center text-xl mb-4">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="font-display font-extrabold text-xl text-floresta">Restaurar Dados Originais?</h3>
+            <p class="text-sm text-industrial mt-2 leading-relaxed">
+                Isso apagará os itens cadastrados manualmente, movimentações e vendas atuais, restaurando o estoque padrão de demonstração do depósito.
+            </p>
+            <div class="mt-6 flex justify-end gap-3">
+                <button type="button" onclick="closeResetConfirmModal()" class="px-4 py-2.5 rounded-xl border border-kraft text-industrial font-semibold text-sm hover:bg-kraftLight cursor-pointer">
+                    Cancelar
+                </button>
+                <button type="button" onclick="confirmResetDemoData()" class="px-5 py-2.5 rounded-xl bg-floresta hover:bg-celulose text-papel font-display font-bold text-sm cursor-pointer">
+                    Sim, Restaurar Padrão
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         CONTAINER DE NOTIFICAÇÕES TOAST (SEM USAR alert)
+    ====================================================================== -->
+    <div id="toast-container" class="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:bottom-5 sm:right-5 z-50 flex flex-col gap-2.5 sm:max-w-sm w-auto sm:w-full pointer-events-none no-print"></div>
+
+    <!-- =====================================================================
+         JAVASCRIPT COMPLETO DA APLICAÇÃO PÁTIOPRO
+    ====================================================================== -->
+    <script>
+        // Chaves de Persistência LocalStorage
+        const STORAGE_KEYS = {
+            PRODUCTS: 'patiopro_products_v1',
+            MOVEMENTS: 'patiopro_movements_v1',
+            STATS: 'patiopro_stats_v1'
+        };
+
+        // Dados Iniciais Realistas de Depósito de Materiais de Construção
+        const DEFAULT_PRODUCTS = [
+            {
+                id: 'p1',
+                code: 'CIM-001',
+                name: 'Cimento CP-II 50kg',
+                category: 'Básico/Estrutural',
+                unit: 'sc',
+                price: 36.90,
+                weightKg: 50,
+                volumeM3: 0.035,
+                stock: 320,
+                minStock: 80
+            },
+            {
+                id: 'p2',
+                code: 'TIJ-002',
+                name: 'Tijolo Cerâmico 8 Furos (Milheiro)',
+                category: 'Básico/Estrutural',
+                unit: 'mil',
+                price: 890.00,
+                weightKg: 1950,
+                volumeM3: 2.40,
+                stock: 18,
+                minStock: 6
+            },
+            {
+                id: 'p3',
+                code: 'AGR-003',
+                name: 'Areia Média Lavada',
+                category: 'Agregados',
+                unit: 'm³',
+                price: 135.00,
+                weightKg: 1500,
+                volumeM3: 1.00,
+                stock: 42,
+                minStock: 15
+            },
+            {
+                id: 'p4',
+                code: 'ACO-004',
+                name: 'Vergalhão CA-50 10mm (Barra 12m)',
+                category: 'Básico/Estrutural',
+                unit: 'br',
+                price: 58.50,
+                weightKg: 7.4,
+                volumeM3: 0.008,
+                stock: 45,
+                minStock: 60 // Item propositalmente em alerta de estoque mínimo
+            },
+            {
+                id: 'p5',
+                code: 'COB-005',
+                name: 'Telha Fibrocimento 2,44x1,10m (6mm)',
+                category: 'Cobertura',
+                unit: 'un',
+                price: 64.00,
+                weightKg: 34.5,
+                volumeM3: 0.045,
+                stock: 110,
+                minStock: 30
+            },
+            {
+                id: 'p6',
+                code: 'ACA-006',
+                name: 'Argamassa Colante AC-III 20kg',
+                category: 'Acabamento',
+                unit: 'sc',
+                price: 32.50,
+                weightKg: 20,
+                volumeM3: 0.018,
+                stock: 28,
+                minStock: 40 // Item propositalmente em alerta de estoque mínimo
+            },
+            {
+                id: 'p7',
+                code: 'AGR-007',
+                name: 'Brita nº 1 Graduada',
+                category: 'Agregados',
+                unit: 'm³',
+                price: 148.00,
+                weightKg: 1550,
+                volumeM3: 1.00,
+                stock: 36,
+                minStock: 12
+            },
+            {
+                id: 'p8',
+                code: 'BLO-008',
+                name: 'Bloco Estrutural Concreto 14x19x39cm',
+                category: 'Básico/Estrutural',
+                unit: 'un',
+                price: 4.85,
+                weightKg: 12.5,
+                volumeM3: 0.011,
+                stock: 1450,
+                minStock: 400
+            }
+        ];
+
+        // Estado Global da Aplicação
+        let products = [];
+        let movements = [];
+        let stats = {
+            quotesGeneratedToday: 3,
+            closedSalesToday: 1,
+            quoteSequence: 104
+        };
+
+        // Carrinho / Itens do Orçamento Atual (inicia pré-populado com um pedido realista para demonstração imediata)
+        let quoteItems = [
+            { productId: 'p1', qty: 40 },
+            { productId: 'p3', qty: 3 },
+            { productId: 'p4', qty: 25 }
+        ];
+
+        // Formatadores BRL e Números
+        const formatBRL = (val) => {
+            return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val || 0);
+        };
+
+        const formatNum = (val, decimals = 2) => {
+            return new Intl.NumberFormat('pt-BR', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            }).format(val || 0);
+        };
+
+        const getNowFormatted = () => {
+            const now = new Date();
+            return now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        };
+
+        // Inicialização de Dados com LocalStorage
+        function loadAppState() {
+            try {
+                const savedProducts = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+                const savedMovements = localStorage.getItem(STORAGE_KEYS.MOVEMENTS);
+                const savedStats = localStorage.getItem(STORAGE_KEYS.STATS);
+
+                if (savedProducts) {
+                    products = JSON.parse(savedProducts);
+                } else {
+                    products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+                    saveProducts();
+                }
+
+                if (savedMovements) {
+                    movements = JSON.parse(savedMovements);
+                } else {
+                    movements = [
+                        {
+                            id: 'm1',
+                            timestamp: getNowFormatted(),
+                            type: 'ENTRADA',
+                            itemLabel: 'CIM-001 • Cimento CP-II 50kg',
+                            detail: '+100 sc (Reposição Fornecedor)',
+                            balanceAfter: '320 sc'
+                        },
+                        {
+                            id: 'm2',
+                            timestamp: getNowFormatted(),
+                            type: 'VENDA',
+                            itemLabel: 'Orçamento ORC-2026-103 • Obra Jardim Imperial',
+                            detail: 'R$ 2.845,00 (3 itens baixados)',
+                            balanceAfter: 'Baixa Automática'
+                        },
+                        {
+                            id: 'm3',
+                            timestamp: getNowFormatted(),
+                            type: 'SAIDA',
+                            itemLabel: 'ACO-004 • Vergalhão CA-50 10mm',
+                            detail: '-15 br (Retirada Balcão)',
+                            balanceAfter: '45 br'
+                        }
+                    ];
+                    saveMovements();
+                }
+
+                if (savedStats) {
+                    stats = JSON.parse(savedStats);
+                } else {
+                    saveStats();
+                }
+            } catch (err) {
+                console.error('Erro ao carregar dados locais:', err);
+                products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+            }
+        }
+
+        function saveProducts() {
+            localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+        }
+
+        function saveMovements() {
+            localStorage.setItem(STORAGE_KEYS.MOVEMENTS, JSON.stringify(movements));
+        }
+
+        function saveStats() {
+            localStorage.setItem(STORAGE_KEYS.STATS, JSON.stringify(stats));
+        }
+
+        // Sistema de Notificações Toast (Sem alert nativo)
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const styles = {
+                success: { bg: 'bg-floresta border-celuloseLight', icon: 'fa-circle-check text-kraft' },
+                warning: { bg: 'bg-floresta border-kraft', icon: 'fa-triangle-exclamation text-kraft' },
+                info: { bg: 'bg-floresta border-celulose', icon: 'fa-circle-info text-kraft' }
+            };
+
+            const current = styles[type] || styles.success;
+
+            toast.className = `toast-enter pointer-events-auto flex items-center gap-3 text-papel px-4 py-3.5 rounded-2xl border-l-4 shadow-2xl ${current.bg}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${current.icon} text-lg flex-shrink-0"></i>
+                <span class="text-xs sm:text-sm font-medium leading-snug">${message}</span>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        // Alternância entre as 3 Abas Principais
+        function switchTab(tabName) {
+            const tabs = ['estoque', 'orcamento', 'historico'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-btn-${t}`);
+                const panel = document.getElementById(`panel-${t}`);
+
+                if (t === tabName) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'flex-1 flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl font-display font-bold text-sm transition-all bg-floresta text-papel shadow-md cursor-pointer';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'flex-1 flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-xl font-display font-bold text-sm transition-all text-industrial hover:bg-kraftLight cursor-pointer';
+                }
+            });
+
+            if (tabName === 'orcamento') {
+                populateProductSelect();
+                renderQuoteBuilder();
+                renderQuotePreview();
+            } else if (tabName === 'historico') {
+                renderHistoryTable();
+            } else {
+                renderInventoryTable();
+            }
+        }
+
+        // Atalho no KPI de Estoque Baixo
+        function filterLowStockShortcut() {
+            switchTab('estoque');
+            document.getElementById('filter-status').value = 'BAIXO';
+            renderInventoryTable();
+        }
+
+        // Atualização dos 4 KPIs Superiores em Tempo Real
+        function updateKPIs() {
+            let totalValue = 0;
+            let totalWeightKg = 0;
+            let totalVolumeM3 = 0;
+            let lowStockCount = 0;
+
+            products.forEach(p => {
+                totalValue += p.price * p.stock;
+                totalWeightKg += p.weightKg * p.stock;
+                totalVolumeM3 += p.volumeM3 * p.stock;
+                if (p.stock <= p.minStock) {
+                    lowStockCount++;
+                }
+            });
+
+            document.getElementById('kpi-total-value').textContent = formatBRL(totalValue);
+            document.getElementById('kpi-total-skus').textContent = `${products.length} materiais ativos`;
+            document.getElementById('kpi-low-stock').textContent = lowStockCount;
+            document.getElementById('kpi-total-weight').textContent = `${formatNum(totalWeightKg / 1000, 2)} t`;
+            document.getElementById('kpi-total-volume').textContent = `${formatNum(totalVolumeM3, 1)} m³ cubados`;
+            document.getElementById('kpi-quotes-today').textContent = stats.quotesGeneratedToday;
+            document.getElementById('kpi-closed-sales').textContent = `${stats.closedSalesToday} vendas baixadas`;
+            document.getElementById('badge-cart-count').textContent = quoteItems.length;
+
+            const alertCard = document.getElementById('kpi-alert-card');
+            if (lowStockCount > 0) {
+                alertCard.classList.add('border-kraft');
+            } else {
+                alertCard.classList.remove('border-kraft');
+            }
+        }
+
+        // Renderiza Tabela de Estoque & Pátio (Aba 1)
+        function renderInventoryTable() {
+            const search = document.getElementById('search-input').value.toLowerCase().trim();
+            const catFilter = document.getElementById('filter-category').value;
+            const statusFilter = document.getElementById('filter-status').value;
+
+            const filtered = products.filter(p => {
+                const matchSearch = p.name.toLowerCase().includes(search) || p.code.toLowerCase().includes(search);
+                const matchCat = catFilter === 'TODAS' || p.category === catFilter;
+                const isLow = p.stock <= p.minStock;
+                const matchStatus = statusFilter === 'TODOS' || (statusFilter === 'BAIXO' && isLow) || (statusFilter === 'OK' && !isLow);
+                return matchSearch && matchCat && matchStatus;
+            });
+
+            document.getElementById('inventory-showing-count').textContent = `Exibindo ${filtered.length} de ${products.length} itens`;
+
+            const tbody = document.getElementById('inventory-tbody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-10 text-center text-industrial">
+                            <i class="fa-solid fa-box-open text-3xl text-kraft mb-2 block"></i>
+                            Nenhum material encontrado com os filtros selecionados.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            const mobileContainer = document.getElementById('inventory-mobile-cards');
+            if (mobileContainer) {
+                if (filtered.length === 0) {
+                    mobileContainer.innerHTML = `
+                        <div class="py-10 px-4 text-center text-industrial">
+                            <i class="fa-solid fa-box-open text-3xl text-kraft mb-2 block"></i>
+                            Nenhum material encontrado com os filtros selecionados.
+                        </div>
+                    `;
+                } else {
+                    mobileContainer.innerHTML = filtered.map(p => {
+                        const isLow = p.stock <= p.minStock;
+                        const step = (p.unit === 'm³' || p.unit === 'mil') ? 1 : 5;
+
+                        return `
+                            <div class="p-4 space-y-3 ${isLow ? 'bg-kraftLight/80' : 'bg-papel'}">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="font-mono text-xs font-bold bg-kraftLight text-floresta px-2 py-0.5 rounded-md border border-kraft">
+                                                ${p.code}
+                                            </span>
+                                            <span class="text-[11px] font-semibold bg-kraftLight text-floresta border border-kraft/60 px-2 py-0.5 rounded-md">
+                                                ${p.category}
+                                            </span>
+                                        </div>
+                                        <h3 class="font-display font-bold text-base text-floresta mt-1.5 leading-snug">${p.name}</h3>
+                                        <p class="text-xs text-industrial mt-0.5 tabular-nums">
+                                            ${formatNum(p.weightKg, 1)} kg • ${formatNum(p.volumeM3, 3)} m³ • Mín: ${p.minStock} ${p.unit}
+                                        </p>
+                                    </div>
+                                    <div class="text-right flex-shrink-0">
+                                        <span class="font-display font-extrabold text-base text-floresta block tabular-nums">${formatBRL(p.price)}</span>
+                                        <span class="text-[11px] text-industrial">/${p.unit}</span>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between gap-2 pt-2 border-t border-kraft/40">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold tabular-nums ${isLow ? 'bg-kraft text-floresta border border-floresta/20' : 'bg-celulose/15 text-celulose border border-celulose/30'}">
+                                        ${isLow ? '<i class="fa-solid fa-triangle-exclamation"></i>' : '<i class="fa-solid fa-check"></i>'}
+                                        Saldo: ${p.stock} ${p.unit}
+                                    </span>
+
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" onclick="adjustStock('${p.id}', -${step})" class="px-3 py-2 rounded-xl bg-kraftLight active:bg-red-100 text-floresta border border-kraft font-bold text-xs cursor-pointer tabular-nums">
+                                            -${step}
+                                        </button>
+                                        <button type="button" onclick="adjustStock('${p.id}', ${step})" class="px-3 py-2 rounded-xl bg-celulose/15 active:bg-celulose text-celulose active:text-papel border border-celulose/30 font-bold text-xs cursor-pointer tabular-nums">
+                                            +${step}
+                                        </button>
+                                        <button type="button" onclick="quickAddProductToQuote('${p.id}')" class="inline-flex items-center gap-1.5 bg-floresta active:bg-celulose text-papel font-display font-bold text-xs px-3.5 py-2 rounded-xl cursor-pointer">
+                                            <i class="fa-solid fa-cart-plus"></i>
+                                            <span>Orçar</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            tbody.innerHTML = filtered.map(p => {
+                const isLow = p.stock <= p.minStock;
+                const step = (p.unit === 'm³' || p.unit === 'mil') ? 1 : 5;
+
+                return `
+                    <tr class="hover:bg-kraftLight/60 transition-colors ${isLow ? 'bg-kraftLight/80' : ''}">
+                        <td class="py-3.5 px-4">
+                            <div class="flex items-center gap-2.5">
+                                <span class="font-mono text-xs font-bold bg-kraftLight text-floresta px-2 py-1 rounded-md border border-kraft">
+                                    ${p.code}
+                                </span>
+                                <div>
+                                    <span class="font-display font-bold text-floresta block leading-snug">${p.name}</span>
+                                    <span class="text-[11px] text-industrial">Mínimo exigido: ${p.minStock} ${p.unit}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="inline-block text-xs font-semibold bg-kraftLight text-floresta border border-kraft/60 px-2.5 py-1 rounded-lg">
+                                ${p.category}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-right font-bold text-floresta tabular-nums">
+                            ${formatBRL(p.price)} <span class="text-xs font-normal text-industrial">/${p.unit}</span>
+                        </td>
+                        <td class="py-3.5 px-4 text-right text-xs text-industrial tabular-nums">
+                            <span class="block font-semibold text-floresta">${formatNum(p.weightKg, 1)} kg</span>
+                            <span>${formatNum(p.volumeM3, 3)} m³</span>
+                        </td>
+                        <td class="py-3.5 px-4 text-center tabular-nums">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold ${isLow ? 'bg-kraft text-floresta border border-floresta/20' : 'bg-celulose/15 text-celulose border border-celulose/30'}">
+                                ${isLow ? '<i class="fa-solid fa-triangle-exclamation"></i>' : '<i class="fa-solid fa-check"></i>'}
+                                ${p.stock} ${p.unit}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button type="button" onclick="adjustStock('${p.id}', -${step})" title="Saída rápida (-${step} ${p.unit})" class="px-2.5 py-1.5 rounded-lg bg-kraftLight hover:bg-red-100 text-floresta hover:text-red-800 border border-kraft font-bold text-xs transition-colors cursor-pointer tabular-nums">
+                                    -${step}
+                                </button>
+                                <button type="button" onclick="adjustStock('${p.id}', ${step})" title="Entrada rápida (+${step} ${p.unit})" class="px-2.5 py-1.5 rounded-lg bg-celulose/15 hover:bg-celulose text-celulose hover:text-papel border border-celulose/30 font-bold text-xs transition-colors cursor-pointer tabular-nums">
+                                    +${step}
+                                </button>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4 text-right">
+                            <button type="button" onclick="quickAddProductToQuote('${p.id}')" class="inline-flex items-center gap-1.5 bg-floresta hover:bg-celulose text-papel font-display font-bold text-xs px-3 py-2 rounded-xl transition-colors cursor-pointer">
+                                <i class="fa-solid fa-cart-plus"></i>
+                                <span>Orçar</span>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            renderRecentMovements();
+        }
+
+        // Movimentação Rápida de Entrada / Saída de Pátio
+        function adjustStock(productId, delta) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            if (delta < 0 && product.stock + delta < 0) {
+                showToast(`Saldo insuficiente de ${product.name} para saída de ${Math.abs(delta)} ${product.unit}.`, 'warning');
+                return;
+            }
+
+            product.stock = Number((product.stock + delta).toFixed(2));
+            saveProducts();
+
+            const isEntry = delta > 0;
+            movements.unshift({
+                id: 'm-' + Date.now(),
+                timestamp: getNowFormatted(),
+                type: isEntry ? 'ENTRADA' : 'SAIDA',
+                itemLabel: `${product.code} • ${product.name}`,
+                detail: `${isEntry ? '+' : ''}${delta} ${product.unit} (Movimentação Manual Pátio)`,
+                balanceAfter: `${product.stock} ${product.unit}`
+            });
+            saveMovements();
+
+            updateKPIs();
+            renderInventoryTable();
+            showToast(`${isEntry ? 'Entrada' : 'Saída'} registrada: ${isEntry ? '+' : ''}${delta} ${product.unit} de ${product.name}.`, isEntry ? 'success' : 'info');
+        }
+
+        // Renderiza Resumo das 3 Últimas Movimentações na Aba 1
+        function renderRecentMovements() {
+            const container = document.getElementById('recent-movements-list');
+            const latest = movements.slice(0, 3);
+
+            container.innerHTML = latest.map(m => {
+                let badgeClass = 'bg-celulose text-papel';
+                let icon = 'fa-arrow-down';
+                if (m.type === 'SAIDA') {
+                    badgeClass = 'bg-kraft text-floresta';
+                    icon = 'fa-arrow-up';
+                } else if (m.type === 'VENDA') {
+                    badgeClass = 'bg-floresta text-kraft';
+                    icon = 'fa-file-invoice-dollar';
+                }
+
+                return `
+                    <div class="p-3.5 rounded-xl bg-kraftLight border border-kraft flex items-start gap-3">
+                        <span class="w-8 h-8 rounded-lg ${badgeClass} flex items-center justify-center flex-shrink-0 text-xs mt-0.5">
+                            <i class="fa-solid ${icon}"></i>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-bold text-floresta truncate">${m.itemLabel}</p>
+                            <p class="text-xs text-industrial mt-0.5">${m.detail}</p>
+                            <span class="text-[10px] text-industrial/80 block mt-1">${m.timestamp} • Saldo: ${m.balanceAfter}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Modal Novo Produto
+        function openNewProductModal() {
+            document.getElementById('new-product-modal').classList.remove('hidden');
+            const nextNum = String(products.length + 1).padStart(3, '0');
+            document.getElementById('prod-code').value = `MAT-${nextNum}`;
+        }
+
+        function closeNewProductModal() {
+            document.getElementById('new-product-modal').classList.add('hidden');
+            document.getElementById('new-product-form').reset();
+        }
+
+        document.getElementById('new-product-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const newProd = {
+                id: 'p-' + Date.now(),
+                code: document.getElementById('prod-code').value.trim().toUpperCase(),
+                name: document.getElementById('prod-name').value.trim(),
+                category: document.getElementById('prod-category').value,
+                unit: document.getElementById('prod-unit').value,
+                price: parseFloat(document.getElementById('prod-price').value),
+                weightKg: parseFloat(document.getElementById('prod-weight').value),
+                volumeM3: parseFloat(document.getElementById('prod-volume').value),
+                stock: parseFloat(document.getElementById('prod-stock').value),
+                minStock: parseFloat(document.getElementById('prod-min-stock').value)
+            };
+
+            products.unshift(newProd);
+            saveProducts();
+
+            movements.unshift({
+                id: 'm-' + Date.now(),
+                timestamp: getNowFormatted(),
+                type: 'ENTRADA',
+                itemLabel: `${newProd.code} • ${newProd.name}`,
+                detail: `+${newProd.stock} ${newProd.unit} (Cadastro Inicial)`,
+                balanceAfter: `${newProd.stock} ${newProd.unit}`
+            });
+            saveMovements();
+
+            closeNewProductModal();
+            updateKPIs();
+            renderInventoryTable();
+            showToast(`Material "${newProd.name}" cadastrado com sucesso no pátio!`);
+        });
+
+        // =====================================================================
+        // LÓGICA DO ORÇAMENTO RÁPIDO & CALCULADORA DE CARGA / CUBAGEM (ABA 2)
+        // =====================================================================
+        function populateProductSelect() {
+            const select = document.getElementById('quote-product-select');
+            select.innerHTML = products.map(p => `
+                <option value="${p.id}">
+                    ${p.code} - ${p.name} (${formatBRL(p.price)}/${p.unit} • Saldo: ${p.stock})
+                </option>
+            `).join('');
+        }
+
+        function quickAddProductToQuote(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existing = quoteItems.find(item => item.productId === productId);
+            const defaultQty = (product.unit === 'm³' || product.unit === 'mil') ? 2 : 10;
+
+            if (existing) {
+                existing.qty += defaultQty;
+            } else {
+                quoteItems.push({ productId, qty: defaultQty });
+            }
+
+            updateKPIs();
+            switchTab('orcamento');
+            showToast(`${product.name} incluído no orçamento!`);
+        }
+
+        function addSelectedProductToQuote() {
+            const productId = document.getElementById('quote-product-select').value;
+            const qty = parseFloat(document.getElementById('quote-qty-input').value);
+
+            if (!productId || isNaN(qty) || qty <= 0) {
+                showToast('Informe uma quantidade válida maior que zero.', 'warning');
+                return;
+            }
+
+            const existing = quoteItems.find(i => i.productId === productId);
+            if (existing) {
+                existing.qty = Number((existing.qty + qty).toFixed(2));
+            } else {
+                quoteItems.push({ productId, qty });
+            }
+
+            updateKPIs();
+            renderQuoteBuilder();
+            renderQuotePreview();
+            showToast('Item adicionado ao orçamento e carga recalculada!');
+        }
+
+        function updateQuoteItemQty(productId, newQty) {
+            const parsed = parseFloat(newQty);
+            if (isNaN(parsed) || parsed <= 0) {
+                removeQuoteItem(productId);
+                return;
+            }
+            const item = quoteItems.find(i => i.productId === productId);
+            if (item) {
+                item.qty = parsed;
+                renderQuoteBuilder();
+                renderQuotePreview();
+            }
+        }
+
+        function removeQuoteItem(productId) {
+            quoteItems = quoteItems.filter(i => i.productId !== productId);
+            updateKPIs();
+            renderQuoteBuilder();
+            renderQuotePreview();
+        }
+
+        function clearQuoteItems() {
+            quoteItems = [];
+            updateKPIs();
+            renderQuoteBuilder();
+            renderQuotePreview();
+            showToast('Lista de itens do orçamento limpa.', 'info');
+        }
+
+        function toggleDeliveryAddress() {
+            const mode = document.querySelector('input[name="delivery-mode"]:checked').value;
+            const addrWrapper = document.getElementById('delivery-address-wrapper');
+            if (mode === 'Retira no Pátio') {
+                addrWrapper.classList.add('opacity-50');
+            } else {
+                addrWrapper.classList.remove('opacity-50');
+            }
+            renderQuotePreview();
+        }
+
+        function renderQuoteBuilder() {
+            const listEl = document.getElementById('quote-builder-list');
+            if (quoteItems.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-6 bg-kraftLight rounded-xl border border-dashed border-kraft text-xs text-industrial">
+                        Nenhum material selecionado. Escolha um item acima para calcular carga e preço.
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = quoteItems.map(item => {
+                const prod = products.find(p => p.id === item.productId);
+                if (!prod) return '';
+                const sub = prod.price * item.qty;
+                const overStock = item.qty > prod.stock;
+
+                return `
+                    <div class="p-3 rounded-xl bg-kraftLight border ${overStock ? 'border-floresta bg-kraft/40' : 'border-kraft'} flex items-center justify-between gap-2">
+                        <div class="min-w-0 flex-1">
+                            <span class="font-display font-bold text-xs text-floresta block truncate">${prod.name}</span>
+                            <span class="text-[11px] text-industrial tabular-nums">
+                                ${formatBRL(prod.price)}/${prod.unit} • Subtotal: <strong class="text-floresta">${formatBRL(sub)}</strong>
+                            </span>
+                            ${overStock ? `<span class="text-[10px] font-bold text-floresta block"><i class="fa-solid fa-circle-exclamation text-celulose"></i> Acima do saldo (${prod.stock} ${prod.unit})</span>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" min="0.5" step="0.5" value="${item.qty}" onchange="updateQuoteItemQty('${prod.id}', this.value)" class="w-16 px-2 py-1 text-center rounded-lg border border-kraft bg-papel text-floresta text-xs font-bold tabular-nums">
+                            <button type="button" onclick="removeQuoteItem('${prod.id}')" class="p-1.5 text-industrial hover:text-red-700 rounded-lg cursor-pointer" title="Remover item">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Cálculo Logístico + Renderização do Documento Comercial
+        function renderQuotePreview() {
+            let subtotal = 0;
+            let totalWeightKg = 0;
+            let totalVolumeM3 = 0;
+
+            const validItems = quoteItems.map(item => {
+                const prod = products.find(p => p.id === item.productId);
+                if (!prod) return null;
+                const lineTotal = prod.price * item.qty;
+                const lineWeight = prod.weightKg * item.qty;
+                const lineVolume = prod.volumeM3 * item.qty;
+
+                subtotal += lineTotal;
+                totalWeightKg += lineWeight;
+                totalVolumeM3 += lineVolume;
+
+                return { ...item, prod, lineTotal, lineWeight, lineVolume };
+            }).filter(Boolean);
+
+            const totalTons = totalWeightKg / 1000;
+            // Estimativa de paletes padrão PBR (1 palete ~ 1,35m³ ou 1.250kg)
+            const estimatedPallets = validItems.length === 0 ? 0 : Math.max(1, Math.ceil(Math.max(totalVolumeM3 / 1.35, totalWeightKg / 1250)));
+
+            // Dimensionamento do Veículo Ideal
+            let vehicleName = 'Aguardando itens no pedido...';
+            let maxWeightTons = 1;
+            let maxVolumeM3 = 1;
+            let trips = 0;
+            let forkliftNote = 'Movimentação interna: Empilhadeira Diesel 2,5t';
+            let alertMsg = '';
+
+            if (validItems.length > 0) {
+                if (totalTons <= 1.2 && totalVolumeM3 <= 4.5) {
+                    vehicleName = 'Utilitário / Caminhonete Carga Leve (até 1,2t | 4,5m³)';
+                    maxWeightTons = 1.2;
+                    maxVolumeM3 = 4.5;
+                    trips = 1;
+                } else if (totalTons <= 6.0 && totalVolumeM3 <= 18.0) {
+                    vehicleName = 'Caminhão Toco 4x2 (até 6,0t | 18m³)';
+                    maxWeightTons = 6.0;
+                    maxVolumeM3 = 18.0;
+                    trips = 1;
+                } else if (totalTons <= 14.0 && totalVolumeM3 <= 35.0) {
+                    vehicleName = 'Caminhão Truck 6x2 (até 14,0t | 35m³)';
+                    maxWeightTons = 14.0;
+                    maxVolumeM3 = 35.0;
+                    trips = 1;
+                } else {
+                    // Excede Truck -> Recomenda Carreta ou fracionamento em múltiplas viagens de Truck
+                    maxWeightTons = 27.0;
+                    maxVolumeM3 = 65.0;
+                    trips = Math.max(1, Math.ceil(Math.max(totalTons / maxWeightTons, totalVolumeM3 / maxVolumeM3)));
+                    vehicleName = trips === 1
+                        ? 'Carreta Truck / Bitrem (até 27,0t | 65m³)'
+                        : `Carreta Pesada (${trips} viagens necessárias)`;
+
+                    const truckTrips = Math.ceil(Math.max(totalTons / 14.0, totalVolumeM3 / 35.0));
+                    alertMsg = `Carga pesada (${formatNum(totalTons, 2)} t / ${formatNum(totalVolumeM3, 2)} m³): excede a capacidade de Caminhão Truck (14t). Recomendado uso de Carreta ou fracionamento em ${truckTrips} viagens de Truck.`;
+                }
+
+                if (totalTons > 2.5) {
+                    forkliftNote = `Carregamento em pátio: ${Math.ceil(totalTons / 2.5)} ciclos de Empilhadeira Diesel 2,5t (ou Pá Carregadeira p/ agregados)`;
+                }
+            }
+
+            // Atualiza Painel Logístico
+            document.getElementById('load-weight-kg').textContent = `${formatNum(totalWeightKg, 0)} kg`;
+            document.getElementById('load-weight-ton').textContent = `${formatNum(totalTons, 2)} t`;
+            document.getElementById('load-volume-m3').textContent = `${formatNum(totalVolumeM3, 2)} m³`;
+            document.getElementById('load-pallets-trips').textContent = `${estimatedPallets} plt / ${trips} vg`;
+            document.getElementById('recommended-vehicle-name').textContent = vehicleName;
+            document.getElementById('recommended-forklift-note').innerHTML = `<i class="fa-solid fa-dolly text-kraft mr-1"></i> ${forkliftNote}`;
+
+            const weightPct = validItems.length === 0 ? 0 : Math.min(100, Math.round((totalTons / maxWeightTons) * 100));
+            const volPct = validItems.length === 0 ? 0 : Math.min(100, Math.round((totalVolumeM3 / maxVolumeM3) * 100));
+
+            document.getElementById('weight-pct-label').textContent = `${weightPct}% de ${formatNum(maxWeightTons, 1)}t`;
+            document.getElementById('volume-pct-label').textContent = `${volPct}% de ${formatNum(maxVolumeM3, 0)}m³`;
+            document.getElementById('weight-bar').style.width = `${weightPct}%`;
+            document.getElementById('volume-bar').style.width = `${volPct}%`;
+
+            const alertBox = document.getElementById('capacity-alert-box');
+            if (alertMsg) {
+                alertBox.classList.remove('hidden');
+                document.getElementById('capacity-alert-text').textContent = alertMsg;
+            } else {
+                alertBox.classList.add('hidden');
+            }
+
+            // Atualiza Documento Comercial Pré-visualizado
+            const clientName = document.getElementById('client-name').value.trim() || 'Cliente Balcão / Obra';
+            const clientPhone = document.getElementById('client-phone').value.trim() || 'Telefone não informado';
+            const deliveryMode = document.querySelector('input[name="delivery-mode"]:checked').value;
+            const clientAddress = document.getElementById('client-address').value.trim() || (deliveryMode === 'Retira no Pátio' ? 'Retirada direta no Pátio Central' : 'Endereço a confirmar');
+            const discountPct = Math.max(0, Math.min(100, parseFloat(document.getElementById('quote-discount').value) || 0));
+
+            const discountVal = subtotal * (discountPct / 100);
+            const grandTotal = subtotal - discountVal;
+
+            document.getElementById('quote-protocol-display').textContent = `ORC-2026-${stats.quoteSequence}`;
+            document.getElementById('quote-date-display').textContent = `Emitido em ${getNowFormatted()}`;
+            document.getElementById('doc-client-name').textContent = clientName;
+            document.getElementById('doc-client-phone').textContent = clientPhone;
+            document.getElementById('doc-delivery-mode').textContent = deliveryMode;
+            document.getElementById('doc-client-address').textContent = clientAddress;
+
+            const docTbody = document.getElementById('doc-items-tbody');
+            if (validItems.length === 0) {
+                docTbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="py-6 text-center text-industrial/70">Adicione itens à esquerda para gerar a proposta comercial.</td>
+                    </tr>
+                `;
+            } else {
+                docTbody.innerHTML = validItems.map(v => `
+                    <tr>
+                        <td class="py-2.5 pr-2">
+                            <span class="font-bold text-floresta block">${v.prod.name}</span>
+                            <span class="text-[11px] text-industrial">${v.prod.code} • Peso: ${formatNum(v.lineWeight, 1)} kg</span>
+                        </td>
+                        <td class="py-2.5 px-2 text-center font-semibold text-floresta tabular-nums">${v.qty} ${v.prod.unit}</td>
+                        <td class="py-2.5 px-2 text-right text-industrial tabular-nums">${formatBRL(v.prod.price)}</td>
+                        <td class="py-2.5 pl-2 text-right font-bold text-floresta tabular-nums">${formatBRL(v.lineTotal)}</td>
+                    </tr>
+                `).join('');
+            }
+
+            document.getElementById('doc-total-weight').textContent = `${formatNum(totalTons, 2)} t (${formatNum(totalWeightKg, 0)} kg)`;
+            document.getElementById('doc-total-volume').textContent = `${formatNum(totalVolumeM3, 2)} m³`;
+            document.getElementById('doc-vehicle-label').textContent = validItems.length ? vehicleName : '-';
+            document.getElementById('doc-subtotal').textContent = formatBRL(subtotal);
+            document.getElementById('doc-discount-pct').textContent = formatNum(discountPct, 1);
+            document.getElementById('doc-discount-val').textContent = `- ${formatBRL(discountVal)}`;
+            document.getElementById('doc-grand-total').textContent = formatBRL(grandTotal);
+        }
+
+        // Copiar Texto Formatado para WhatsApp (usando execCommand para máxima compatibilidade em iFrame)
+        function copyQuoteToWhatsApp() {
+            if (quoteItems.length === 0) {
+                showToast('Adicione pelo menos um item antes de copiar o orçamento.', 'warning');
+                return;
+            }
+
+            const protocol = document.getElementById('quote-protocol-display').textContent;
+            const client = document.getElementById('doc-client-name').textContent;
+            const mode = document.getElementById('doc-delivery-mode').textContent;
+            const address = document.getElementById('doc-client-address').textContent;
+            const weight = document.getElementById('doc-total-weight').textContent;
+            const total = document.getElementById('doc-grand-total').textContent;
+
+            let lines = [
+                `*ORÇAMENTO COMERCIAL - PÁTIOPRO*`,
+                `Protocolo: *${protocol}*`,
+                `Cliente/Obra: *${client}*`,
+                `Modalidade: ${mode} (${address})`,
+                `----------------------------------`
+            ];
+
+            quoteItems.forEach(item => {
+                const p = products.find(prod => prod.id === item.productId);
+                if (p) {
+                    lines.push(`• ${item.qty} ${p.unit} x ${p.name} = *${formatBRL(p.price * item.qty)}*`);
+                }
+            });
+
+            lines.push(`----------------------------------`);
+            lines.push(`Peso Est. Carga: ${weight}`);
+            lines.push(`*TOTAL GERAL: ${total}*`);
+            lines.push(`_Validade: 3 dias úteis._`);
+
+            const textToCopy = lines.join('\n');
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = textToCopy;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.left = '-9999px';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+
+            try {
+                document.execCommand('copy');
+                stats.quotesGeneratedToday++;
+                saveStats();
+                updateKPIs();
+                showToast('Orçamento copiado! Pronto para colar no WhatsApp do cliente.');
+            } catch (err) {
+                showToast('Não foi possível copiar automaticamente.', 'warning');
+            } finally {
+                document.body.removeChild(tempTextarea);
+            }
+        }
+
+        // Imprimir / Salvar PDF Limpo
+        function printQuotePDF() {
+            if (quoteItems.length === 0) {
+                showToast('Adicione itens ao orçamento antes de imprimir.', 'warning');
+                return;
+            }
+            stats.quotesGeneratedToday++;
+            saveStats();
+            updateKPIs();
+            window.print();
+        }
+
+        // Fechar Venda e Descontar Automaticamente do Estoque
+        function closeSaleAndDeductStock() {
+            if (quoteItems.length === 0) {
+                showToast('Não há itens no orçamento para baixar do estoque.', 'warning');
+                return;
+            }
+
+            // Verifica se algum item excede o saldo disponível
+            for (const item of quoteItems) {
+                const prod = products.find(p => p.id === item.productId);
+                if (!prod || item.qty > prod.stock) {
+                    showToast(`Saldo insuficiente de "${prod ? prod.name : 'item'}" no pátio para fechar esta venda.`, 'warning');
+                    return;
+                }
+            }
+
+            const protocol = `ORC-2026-${stats.quoteSequence}`;
+            const client = document.getElementById('doc-client-name').textContent;
+            const totalStr = document.getElementById('doc-grand-total').textContent;
+
+            // Desconta cada item e registra no histórico
+            quoteItems.forEach(item => {
+                const prod = products.find(p => p.id === item.productId);
+                prod.stock = Number((prod.stock - item.qty).toFixed(2));
+
+                movements.unshift({
+                    id: 'm-' + Date.now() + Math.random(),
+                    timestamp: getNowFormatted(),
+                    type: 'VENDA',
+                    itemLabel: `${prod.code} • ${prod.name}`,
+                    detail: `-${item.qty} ${prod.unit} (Venda ${protocol} - ${client})`,
+                    balanceAfter: `${prod.stock} ${prod.unit}`
+                });
+            });
+
+            saveProducts();
+            saveMovements();
+
+            stats.quotesGeneratedToday++;
+            stats.closedSalesToday++;
+            stats.quoteSequence++;
+            saveStats();
+
+            quoteItems = [];
+            updateKPIs();
+            renderQuoteBuilder();
+            renderQuotePreview();
+            showToast(`Venda ${protocol} (${totalStr}) fechada e estoque baixado com sucesso!`);
+        }
+
+        // =====================================================================
+        // ABA 3: HISTÓRICO AUDITÁVEL & RESET
+        // =====================================================================
+        function renderHistoryTable() {
+            const tbody = document.getElementById('history-tbody');
+            if (movements.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-10 text-center text-industrial">Nenhuma movimentação registrada ainda.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = movements.map(m => {
+                let badge = `<span class="inline-flex items-center gap-1 bg-celulose/15 text-celulose border border-celulose/30 text-xs font-bold px-2.5 py-1 rounded-full"><i class="fa-solid fa-arrow-down"></i> Entrada</span>`;
+                if (m.type === 'SAIDA') {
+                    badge = `<span class="inline-flex items-center gap-1 bg-kraft text-floresta text-xs font-bold px-2.5 py-1 rounded-full"><i class="fa-solid fa-arrow-up"></i> Saída Pátio</span>`;
+                } else if (m.type === 'VENDA') {
+                    badge = `<span class="inline-flex items-center gap-1 bg-floresta text-kraft text-xs font-bold px-2.5 py-1 rounded-full"><i class="fa-solid fa-check-double"></i> Venda Baixada</span>`;
+                }
+
+                return `
+                    <tr class="hover:bg-kraftLight/50">
+                        <td class="py-3.5 px-5 text-xs text-industrial font-mono">${m.timestamp}</td>
+                        <td class="py-3.5 px-4">${badge}</td>
+                        <td class="py-3.5 px-4 font-bold text-floresta">${m.itemLabel}</td>
+                        <td class="py-3.5 px-4 text-right text-xs font-semibold text-industrial tabular-nums">${m.detail}</td>
+                        <td class="py-3.5 px-5 text-right text-xs font-bold text-floresta tabular-nums">${m.balanceAfter}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openResetConfirmModal() {
+            document.getElementById('reset-confirm-modal').classList.remove('hidden');
+        }
+
+        function closeResetConfirmModal() {
+            document.getElementById('reset-confirm-modal').classList.add('hidden');
+        }
+
+        function confirmResetDemoData() {
+            localStorage.removeItem(STORAGE_KEYS.PRODUCTS);
+            localStorage.removeItem(STORAGE_KEYS.MOVEMENTS);
+            localStorage.removeItem(STORAGE_KEYS.STATS);
+
+            stats = { quotesGeneratedToday: 3, closedSalesToday: 1, quoteSequence: 104 };
+            quoteItems = [
+                { productId: 'p1', qty: 40 },
+                { productId: 'p3', qty: 3 },
+                { productId: 'p4', qty: 25 }
+            ];
+
+            loadAppState();
+            closeResetConfirmModal();
+            updateKPIs();
+            renderInventoryTable();
+            renderHistoryTable();
+            showToast('Dados de demonstração restaurados com sucesso!', 'info');
+        }
+
+        // Inicialização Geral
+        window.addEventListener('DOMContentLoaded', () => {
+            loadAppState();
+            updateKPIs();
+            renderInventoryTable();
+            populateProductSelect();
+            renderQuoteBuilder();
+            renderQuotePreview();
+        });
+    </script>
+</body>
+</html>
